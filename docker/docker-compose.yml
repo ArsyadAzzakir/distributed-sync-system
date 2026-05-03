@@ -1,0 +1,57 @@
+version: '3.8'
+
+networks:
+  sync_network:
+    driver: bridge
+
+services:
+  redis:
+    image: redis:6-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - sync_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  node1:
+    build: 
+      context: ../
+      dockerfile: docker/Dockerfile.node
+    env_file: ../.env
+    environment:
+      - NODE_ID=node1
+    networks:
+      - sync_network
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  node2:
+    build: 
+      context: ../
+      dockerfile: docker/Dockerfile.node
+    env_file: ../.env
+    environment:
+      - NODE_ID=node2
+    networks:
+      - sync_network
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  node3:
+    build: 
+      context: ../
+      dockerfile: docker/Dockerfile.node
+    env_file: ../.env
+    environment:
+      - NODE_ID=node3
+    networks:
+      - sync_network
+    depends_on:
+      redis:
+        condition: service_healthy

@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Distributed Sync System - Internal Messaging Protocol
+  description: >
+    Because this system uses Redis Pub/Sub instead of REST APIs, this document
+    describes the JSON payload structures sent across Redis channels.
+  version: 1.0.0
+components:
+  schemas:
+    RaftMessage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [REQUEST_VOTE, VOTE_REPLY, APPEND_ENTRIES]
+        term:
+          type: integer
+        candidate_id:
+          type: string
+        leader_id:
+          type: string
+          
+    QueueMessage:
+      type: object
+      properties:
+        payload:
+          type: string
+        producer:
+          type: string
+          
+    CacheInvalidation:
+      type: object
+      properties:
+        action:
+          type: string
+          example: "INVALIDATE"
+        key:
+          type: string
+          example: "user_profile"
+        sender:
+          type: string
